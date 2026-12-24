@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sistem Informasi Manajemen Data Pasien berbasis web menggunakan HTML, CSS, dan JavaScript.">
+  <title>MedikaCare — Sistem Informasi Data Pasien</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Backdrop untuk drawer mobile -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar Navigasi -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+      <div class="sidebar-header">
+        <a href="#dashboard" class="brand" data-nav="dashboard">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+          </span>
+          <div class="brand-text">
+            <strong>MedikaCare</strong>
+            <span>Manajemen Pasien</span>
+          </div>
+        </a>
+        <button type="button" class="icon-btn sidebar-close" id="sidebarCloseBtn" aria-label="Tutup menu navigasi">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <p class="nav-label">Menu Utama</p>
+        <button type="button" class="nav-item active" data-section="dashboard">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-section="formulir">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M19 8v6M22 11h-6"/>
+          </svg>
+          <span>Input Pasien</span>
+        </button>
+        <button type="button" class="nav-item" data-section="data-pasien">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 2v6h6M8 13h8M8 17h6"/>
+          </svg>
+          <span>Data Pasien</span>
+          <span class="nav-badge" id="navPatientCount">0</span>
+        </button>
+
+        <p class="nav-label">Filter Cepat</p>
+        <div id="sidebarQuickFilters" class="quick-filters"></div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="clinic-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <div>
+            <strong>Layanan Aktif</strong>
+            <span id="sidebarClock">Memuat waktu...</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Area Konten Utama -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn menu-toggle" id="menuToggleBtn" aria-label="Buka menu navigasi">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18M3 12h18M3 18h18"/>
+            </svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="pageTitle">Dashboard Pasien</h1>
+            <p class="page-subtitle" id="pageSubtitle">Ringkasan operasional dan pendaftaran pasien klinik</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Ubah tema tampilan" title="Ubah tema terang/gelap">
+            <svg id="themeIconSun" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <svg id="themeIconMoon" class="hidden" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" id="topbarAddBtn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span>Pasien Baru</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- SEKSI 1: DASHBOARD -->
+        <section class="view-section active" id="section-dashboard" aria-labelledby="pageTitle">
+          <!-- Hero ringkas -->
+          <div class="hero-card">
+            <div class="hero-content">
+              <span class="hero-kicker" id="greetingBadge">Selamat datang</span>
+              <h2>Pantau data & pendaftaran pasien secara real-time</h2>
+              <p>Seluruh statistik, formulir dinamis, filter, dan daftar pasien dikelola langsung di browser menggunakan manipulasi DOM JavaScript.</p>
+              <div class="hero-actions">
+                <button type="button" class="btn btn-white" id="heroAddBtn">Tambah Data Pasien</button>
+                <button type="button" class="btn btn-ghost-light" id="heroViewBtn">Lihat Semua Data</button>
+              </div>
+            </div>
+            <div class="hero-meta" aria-label="Tanggal hari ini">
+              <span class="hero-date-label">Hari ini</span>
+              <strong id="heroDate">--</strong>
+              <span class="hero-sync" id="heroSyncStatus">Data tersimpan lokal</span>
+            </div>
+          </div>
+
+          <!-- Kartu Statistik (dirender dinamis lewat JS) -->
+          <div class="stats-grid" id="statsGrid" aria-live="polite"></div>
+
+          <!-- Grafik Distribusi & Antrean Terbaru -->
+          <div class="dashboard-grid">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Distribusi Pasien per Poli</h3>
+                  <p>Perbandingan jumlah pasien aktif di setiap poli tujuan</p>
+                </div>
+                <span class="pill" id="poliTotalPill">0 Pasien</span>
+              </div>
+              <div class="card-body">
+                <div class="bar-chart" id="poliChart"></div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Status Penanganan</h3>
+                  <p>Komposisi layanan dan tahap penanganan pasien</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="status-breakdown" id="statusBreakdown"></div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Tabel ringkas pasien terbaru -->
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3>Pendaftaran Terbaru</h3>
+                <p>Lima data pasien terakhir yang masuk ke sistem</p>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="viewAllRecentBtn">Lihat Semua</button>
+            </div>
+            <div class="card-body no-pad">
+              <div class="recent-list" id="recentPatientsList"></div>
+            </div>
+          </article>
+        </section>
+
+        <!-- SEKSI 2: FORMULIR INPUT DATA PASIEN -->
+        <section class="view-section" id="section-formulir" aria-label="Formulir Input Data Pasien">
+          <div class="edit-banner hidden" id="editModeBanner" role="status">
+            <div>
+              <strong>Mode Ubah Data Pasien</strong>
+              <span id="editModeInfo">Sedang memperbarui data pasien.</span>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="cancelEditBtn">Batal Ubah</button>
+          </div>
+
+          <article class="card form-card">
+            <div class="card-header">
+              <div>
+                <h2 id="formHeading">Formulir Pendaftaran Pasien</h2>
+                <p>Lengkapi data identitas dan informasi kunjungan. Kolom bertanda <span class="required-mark">*</span> wajib diisi.</p>
+              </div>
+              <span class="pill pill-accent" id="formRmPreview">No. RM: Otomatis</span>
+            </div>
+            <div class="card-body">
+              <!-- Kontainer field formulir dibangun/diatur secara dinamis oleh JavaScript -->
+              <form id="patientForm" novalidate></form>
+            </div>
+          </article>
+        </section>
+
+        <!-- SEKSI 3: DATA PASIEN -->
+        <section class="view-section" id="section-data-pasien" aria-label="Daftar Data Pasien">
+          <article class="card">
+            <div class="card-header wrap">
+              <div>
+                <h2>Daftar Data Pasien</h2>
+                <p id="tableSummaryText">Menampilkan 0 dari 0 pasien</p>
+              </div>
+              <div class="header-actions">
+                <button type="button" class="btn btn-outline btn-sm" id="exportCsvBtn">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                  </svg>
+                  <span>Ekspor CSV</span>
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" id="resetDemoBtn">Reset Contoh</button>
+              </div>
+            </div>
+
+            <!-- Toolbar Pencarian & Filter -->
+            <div class="toolbar">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"/>
+                  <path d="m21 21-4.3-4.3"/>
+                </svg>
+                <input type="search" id="searchInput" placeholder="Cari nama, NIK, No. RM, atau keluhan..." aria-label="Cari data pasien">
+              </div>
+
+              <div class="filter-group">
+                <select id="filterPoli" aria-label="Filter berdasarkan poli"></select>
+                <select id="filterLayanan" aria-label="Filter berdasarkan jenis layanan"></select>
+                <select id="filterStatus" aria-label="Filter berdasarkan status"></select>
+                <select id="sortSelect" aria-label="Urutkan data">
+                  <option value="newest">Terbaru</option>
+                  <option value="oldest">Terlama</option>
+                  <option value="name-asc">Nama A–Z</option>
+                  <option value="name-desc">Nama Z–A</option>
+                  <option value="age-asc">Usia Termuda</option>
+                  <option value="age-desc">Usia Tertua</option>
+                </select>
+                <button type="button" class="btn btn-ghost btn-sm" id="clearFiltersBtn">Reset Filter</button>
+              </div>
+            </div>
+
+            <!-- Tabel responsif (Desktop: tabel penuh, Mobile: tampilan kartu) -->
+            <div class="table-wrap">
+              <table class="data-table" id="patientTable">
+                <thead>
+                  <tr>
+                    <th>Pasien</th>
+                    <th>No. RM &amp; NIK</th>
+                    <th>Umur / JK</th>
+                    <th>Poli &amp; Layanan</th>
+                    <th>Keluhan</th>
+                    <th>Status</th>
+                    <th class="col-actions">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="patientTableBody"></tbody>
+              </table>
+            </div>
+
+            <!-- Tampilan kosong -->
+            <div class="empty-state hidden" id="emptyState">
+              <div class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"/>
+                  <path d="m21 21-4.3-4.3"/>
+                </svg>
+              </div>
+              <h3 id="emptyTitle">Data pasien tidak ditemukan</h3>
+              <p id="emptyDesc">Coba ubah kata kunci pencarian atau filter yang aktif.</p>
+              <button type="button" class="btn btn-primary btn-sm" id="emptyActionBtn">Tambah Pasien Baru</button>
+            </div>
+          </article>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <span>MedikaCare — Aplikasi Antarmuka Data Pasien</span>
+        <span>Dibangun dengan HTML, CSS &amp; JavaScript</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Wadah Modal & Toast (diisi dinamis lewat JS) -->
+  <div id="modalRoot" aria-live="polite"></div>
+  <div id="toastRoot" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
